@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((cache) => cache.put(SHELL, copy));
           return res;
         })
-        .catch(() => caches.match(SHELL)),
+        .catch(() => caches.match(SHELL).then((cached) => cached || Response.error())),
     );
     return;
   }
@@ -84,7 +84,8 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        // Never resolve respondWith with undefined — that throws a TypeError.
+        .catch(() => cached || Response.error());
       return cached || refresh;
     }),
   );

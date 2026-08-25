@@ -7,9 +7,10 @@ const config = getDefaultConfig(__dirname);
 // treat as an asset so the web build can resolve it.
 config.resolver.assetExts.push('wasm');
 
-// expo-sqlite on web needs SharedArrayBuffer, which browsers only enable in
-// cross-origin-isolated pages. Serve the COOP/COEP headers from the dev server;
-// production hosts must send the same headers (see README / public/_headers).
+// expo-sqlite's web sync APIs need SharedArrayBuffer, which browsers only
+// enable in cross-origin-isolated pages. The app only uses the async APIs (so
+// it boots either way), but serve the COOP/COEP headers in dev to match the
+// production hosting setup (see README / public/_headers).
 config.server.enhanceMiddleware = (middleware) => {
   return (req, res, next) => {
     res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
