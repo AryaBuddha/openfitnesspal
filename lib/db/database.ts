@@ -114,7 +114,13 @@ CREATE TABLE IF NOT EXISTS saved_meals (
 `;
 
 async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
-  await db.execAsync('PRAGMA journal_mode = WAL;');
+  try {
+    // WAL speeds up native SQLite; the web (wa-sqlite/OPFS) backend may not
+    // support it, in which case the default journal mode is fine.
+    await db.execAsync('PRAGMA journal_mode = WAL;');
+  } catch {
+    // ignore — journal mode is a performance hint, not a requirement
+  }
   await db.execAsync(SCHEMA);
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version;');
   const current = row?.user_version ?? 0;

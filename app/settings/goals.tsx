@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { Button, Segmented } from '../../components/ui';
 import { Field, Input } from '../../components/forms';
 import { Icon } from '../../components/icons';
 import { colors, radius, shadow, spacing } from '../../lib/theme';
+import { showAlert } from '../../lib/alert';
 import { useApp, currentYear } from '../../lib/store';
 import {
   ACTIVITY_LABELS,
@@ -50,7 +51,7 @@ export default function GoalsEditor() {
 
   const save = async () => {
     if (!valid) {
-      Alert.alert('Macros must total 100%', `They currently total ${sum}%.`);
+      showAlert('Macros must total 100%', `They currently total ${sum}%.`);
       return;
     }
     await updateProfile({

@@ -7,40 +7,22 @@
     "icon": "./assets/icon.png",
     "scheme": "openfitnesspal",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.aryabuddha.openfitnesspal",
-      "infoPlist": {
-        "NSCameraUsageDescription": "Allow OpenFitnessPal to use the camera to scan food barcodes."
-      }
-    },
-    "android": {
-      "package": "com.aryabuddha.openfitnesspal",
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false,
-      "permissions": ["android.permission.CAMERA"]
-    },
+    "platforms": ["web"],
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "single"
     },
     "plugins": [
-      "expo-router",
-      "expo-sqlite",
       [
-        "expo-camera",
+        "expo-router",
         {
-          "cameraPermission": "Allow OpenFitnessPal to use the camera to scan food barcodes."
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
         }
-      ],
-      "@react-native-community/datetimepicker",
-      "./plugins/with-free-signing"
+      ]
     ],
     "experiments": {
       "typedRoutes": false

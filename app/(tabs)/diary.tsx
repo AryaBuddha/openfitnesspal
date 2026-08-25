@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { showAlert } from '../../lib/alert';
 import { DiaryDateHeader } from '../../components/DiaryDateHeader';
 import { Icon } from '../../components/icons';
 import { MacroBars } from '../../components/nutrition';
@@ -31,7 +32,7 @@ export default function DiaryScreen() {
   );
 
   const onCopyDay = () => {
-    Alert.alert('Copy diary', 'Copy all of yesterday\'s food to this day?', [
+    showAlert('Copy diary', 'Copy all of yesterday\'s food to this day?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Copy',

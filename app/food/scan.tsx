@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { showAlert } from '../../lib/alert';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { Button } from '../../components/ui';
@@ -33,7 +34,7 @@ export default function ScanScreen() {
       if (food) {
         router.replace({ pathname: '/food/add', params: { food: JSON.stringify(food), meal, date } });
       } else {
-        Alert.alert(
+        showAlert(
           'Not found',
           `No product matched barcode ${data}. Create it as a custom food?`,
           [
@@ -46,11 +47,36 @@ export default function ScanScreen() {
         );
       }
     } catch {
-      Alert.alert('Lookup failed', 'Check your connection and try again.', [
+      showAlert('Lookup failed', 'Check your connection and try again.', [
         { text: 'OK', onPress: () => { lastCode.current = ''; setBusy(false); } },
       ]);
     }
   };
+
+  // Browser camera access needs a secure context (HTTPS or localhost).
+  const cameraSupported =
+    typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+
+  if (!cameraSupported) {
+    return (
+      <View style={styles.container}>
+        <ScreenHeader title="Scan Barcode" />
+        <View style={styles.center}>
+          <Icon name="camera" size={56} color={colors.textTertiary} />
+          <Text style={styles.permTitle}>Camera not available</Text>
+          <Text style={styles.permText}>
+            Your browser can't access the camera here. Make sure the app is served over HTTPS, or search for foods
+            instead.
+          </Text>
+          <Button
+            title="Search manually"
+            onPress={() => router.replace({ pathname: '/food/search', params: { meal, date } })}
+            style={{ marginTop: spacing.lg, alignSelf: 'stretch' }}
+          />
+        </View>
+      </View>
+    );
+  }
 
   if (!permission) {
     return (

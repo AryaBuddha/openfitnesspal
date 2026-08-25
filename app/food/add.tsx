@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { showAlert } from '../../lib/alert';
 import { Button } from '../../components/ui';
 import { Icon } from '../../components/icons';
 import { colors, radius, shadow, spacing } from '../../lib/theme';
@@ -121,7 +121,7 @@ export default function FoodAdd() {
 
   const remove = () => {
     if (!entry) return;
-    Alert.alert('Delete entry', `Remove ${entry.name} from your diary?`, [
+    showAlert('Delete entry', `Remove ${entry.name} from your diary?`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
