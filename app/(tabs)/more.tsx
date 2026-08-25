@@ -35,7 +35,6 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: 'App',
     items: [
-      { icon: 'bell', label: 'Reminders', color: colors.protein, route: '/reminders' },
       { icon: 'settings', label: 'Settings', color: colors.textSecondary, route: '/settings' },
       { icon: 'user', label: 'Account', color: colors.primary, route: '/account' },
     ],

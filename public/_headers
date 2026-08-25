@@ -1,0 +1,5 @@
+# Required for expo-sqlite on web (SharedArrayBuffer needs cross-origin
+# isolation). Picked up automatically by Netlify and Cloudflare Pages.
+/*
+  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Opener-Policy: same-origin

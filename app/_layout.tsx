@@ -1,9 +1,9 @@
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../lib/store';
 import { AuthProvider } from '../lib/auth';
+import { AlertHost } from '../lib/alert';
 import { colors } from '../lib/theme';
 
 export default function RootLayout() {
@@ -12,7 +12,6 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <AuthProvider>
         <AppProvider>
-          <StatusBar style="light" />
           <Stack
             screenOptions={{
               headerShown: false,
@@ -26,6 +25,7 @@ export default function RootLayout() {
             <Stack.Screen name="food/search" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="food/scan" options={{ animation: 'slide_from_bottom' }} />
           </Stack>
+          <AlertHost />
         </AppProvider>
         </AuthProvider>
       </SafeAreaProvider>

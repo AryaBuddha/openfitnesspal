@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { Button } from '../components/ui';
 import { Field, Input } from '../components/forms';
 import { Icon } from '../components/icons';
 import { colors, radius, shadow, spacing } from '../lib/theme';
+import { showAlert } from '../lib/alert';
 import { useAuth } from '../lib/auth';
 import { runSync, useSyncStatus } from '../lib/sync';
 
@@ -21,7 +22,7 @@ export default function Account() {
     setBusy(true);
     try {
       const res = await fn();
-      if (res && 'error' in res && res.error) Alert.alert('Sign-in', res.error);
+      if (res && 'error' in res && res.error) showAlert('Sign-in', res.error);
       return res;
     } finally {
       setBusy(false);
@@ -146,11 +147,6 @@ export default function Account() {
           <Text style={styles.oauthG}>G</Text>
           <Text style={styles.oauthText}>Continue with Google</Text>
         </Pressable>
-        {Platform.OS === 'ios' && (
-          <Pressable style={[styles.oauthBtn, styles.appleBtn]} onPress={() => withBusy(auth.signInWithApple)}>
-            <Text style={[styles.oauthText, { color: colors.textInverse }]}> Continue with Apple</Text>
-          </Pressable>
-        )}
 
         <Pressable style={styles.guestBtn} onPress={() => withBusy(auth.signInAsGuest)}>
           <Text style={styles.guestText}>Continue as guest</Text>
@@ -193,7 +189,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     marginBottom: spacing.md,
   },
-  appleBtn: { backgroundColor: '#000', borderColor: '#000' },
   oauthG: { fontSize: 18, fontWeight: '800', color: '#4285F4' },
   oauthText: { fontSize: 16, fontWeight: '700', color: colors.text },
   guestBtn: { alignItems: 'center', paddingVertical: spacing.md },

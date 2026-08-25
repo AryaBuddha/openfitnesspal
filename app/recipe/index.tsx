@@ -1,10 +1,11 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { Segmented, EmptyState } from '../../components/ui';
 import { Icon } from '../../components/icons';
 import { colors, radius, shadow, spacing } from '../../lib/theme';
+import { showAlert } from '../../lib/alert';
 import { useApp } from '../../lib/store';
 import { mealForNow } from '../../lib/useDayData';
 import {
@@ -53,7 +54,7 @@ export default function RecipeHome() {
       source: 'recipe',
     });
     bumpData();
-    Alert.alert('Logged', `${r.name} added to ${mealForNow()}.`);
+    showAlert('Logged', `${r.name} added to ${mealForNow()}.`);
   };
 
   const logMeal = async (m: SavedMeal) => {
@@ -61,7 +62,7 @@ export default function RecipeHome() {
       await addDiaryEntry({ ...item, date: selectedDate, meal: mealForNow() });
     }
     bumpData();
-    Alert.alert('Logged', `${m.name} added to ${mealForNow()}.`);
+    showAlert('Logged', `${m.name} added to ${mealForNow()}.`);
   };
 
   const logFood = (f: Food) =>

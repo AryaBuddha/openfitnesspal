@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { showAlert } from '../../lib/alert';
+import { exportTextFile } from '../../lib/exportFile';
 import { Button, Segmented } from '../../components/ui';
 import { Field, Input } from '../../components/forms';
 import { colors, radius, shadow, spacing } from '../../lib/theme';
@@ -45,7 +47,7 @@ export default function Settings() {
       waterGoalMl: parseInt(waterGoal) || profile.waterGoalMl,
       stepGoal: parseInt(stepGoal) || profile.stepGoal,
     });
-    Alert.alert('Saved', 'Your settings were updated. You can recalculate calories in Goals.');
+    showAlert('Saved', 'Your settings were updated. You can recalculate calories in Goals.');
   };
 
   const setUnits = (u: Units) => {
@@ -86,11 +88,11 @@ export default function Settings() {
     const weights = await getWeightHistory();
     rows.push('', 'date,weight_kg');
     weights.forEach((w) => rows.push(`${w.date},${w.weightKg.toFixed(1)}`));
-    await Share.share({ message: rows.join('\n'), title: 'OpenFitnessPal export (CSV)' });
+    await exportTextFile(`openfitnesspal-export-${todayKey()}.csv`, rows.join('\n'));
   };
 
   const resetAll = () => {
-    Alert.alert('Reset all data?', 'This permanently deletes all logs and settings on this device.', [
+    showAlert('Reset all data?', 'This permanently deletes all logs and settings on this device.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Reset',

@@ -13,10 +13,11 @@ import type { Food, FoodServing, Nutrition } from '../types';
 import { cacheFood } from '../db/foods';
 
 const UA = 'OpenFitnessPal/1.0 (open-source nutrition tracker)';
-// Free-text search uses Open Food Facts' "search-a-licious" service, which
-// returns reliable JSON (the legacy cgi/search.pl is Cloudflare-gated and often
-// 503s). Barcode lookups use the CORS-enabled v2 product endpoint.
+// Free-text search tries Open Food Facts' "search-a-licious" service first,
+// then falls back to the legacy v1 search API, which sends CORS headers for
+// browser use. Barcode lookups use the CORS-enabled v2 product endpoint.
 const SEARCH_URL = 'https://search.openfoodfacts.org/search';
+const SEARCH_FALLBACK_URL = 'https://world.openfoodfacts.org/cgi/search.pl';
 const PRODUCT_URL = 'https://world.openfoodfacts.org/api/v2/product';
 
 const FIELDS = [
@@ -138,34 +139,17 @@ export function normalizeProduct(p: OffProduct): Food | null {
 }
 
 async function fetchJson(url: string, signal?: AbortSignal): Promise<any> {
+  // Browsers refuse to set the User-Agent header, so identify ourselves with
+  // X-User-Agent, which Open Food Facts explicitly allows via CORS.
   const res = await fetch(url, {
-    headers: { 'User-Agent': UA, Accept: 'application/json' },
+    headers: { 'X-User-Agent': UA, Accept: 'application/json' },
     signal,
   });
   if (!res.ok) throw new Error(`OFF request failed: ${res.status}`);
   return res.json();
 }
 
-/** Full-text food search. */
-export async function searchFoods(
-  query: string,
-  opts: { page?: number; signal?: AbortSignal } = {},
-): Promise<Food[]> {
-  const q = query.trim();
-  if (!q) return [];
-  const params = new URLSearchParams({
-    q,
-    page_size: '40',
-    page: String(opts.page ?? 1),
-    fields: FIELDS,
-  });
-  const data = await fetchJson(`${SEARCH_URL}?${params.toString()}`, opts.signal);
-  // search-a-licious returns `hits`; fall back to `products` for compatibility.
-  const products: OffProduct[] = Array.isArray(data?.hits)
-    ? data.hits
-    : Array.isArray(data?.products)
-      ? data.products
-      : [];
+function normalizeAll(products: OffProduct[]): Food[] {
   const foods: Food[] = [];
   const seen = new Set<string>();
   for (const p of products) {
@@ -176,6 +160,41 @@ export async function searchFoods(
     }
   }
   return foods;
+}
+
+/** Full-text food search. */
+export async function searchFoods(
+  query: string,
+  opts: { page?: number; signal?: AbortSignal } = {},
+): Promise<Food[]> {
+  const q = query.trim();
+  if (!q) return [];
+  const page = String(opts.page ?? 1);
+
+  // Primary: search-a-licious (fast, typo-tolerant). Its CORS policy has been
+  // inconsistent, so any failure falls through to the legacy search API.
+  try {
+    const params = new URLSearchParams({ q, page_size: '40', page, fields: FIELDS });
+    const data = await fetchJson(`${SEARCH_URL}?${params.toString()}`, opts.signal);
+    const products: OffProduct[] = Array.isArray(data?.hits) ? data.hits : [];
+    return normalizeAll(products);
+  } catch (e) {
+    if (opts.signal?.aborted) throw e;
+  }
+
+  // Fallback: legacy v1 full-text search (CORS-enabled).
+  const params = new URLSearchParams({
+    search_terms: q,
+    search_simple: '1',
+    action: 'process',
+    json: '1',
+    page_size: '40',
+    page,
+    fields: FIELDS,
+  });
+  const data = await fetchJson(`${SEARCH_FALLBACK_URL}?${params.toString()}`, opts.signal);
+  const products: OffProduct[] = Array.isArray(data?.products) ? data.products : [];
+  return normalizeAll(products);
 }
 
 /** Look up a product by barcode. */
